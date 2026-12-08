@@ -13,7 +13,7 @@ import { redisStore } from './utils/redis.js'
 
 const app = express()
 const port = process.env.PORT || 3000
-const whiteList = ['https://todorest-715325.web.app', 'https://restaurant-drawer-457aa.web.app', 'https://localhost:5173']
+const whiteList = ['https://restaurant-drawer-457aa.web.app', 'https://localhost:5173', 'https://restaurant-drawer-457aa.firebaseapp.com']
 
 const corsOption: CorsOptions = {
   origin: function (origin, callback) {
