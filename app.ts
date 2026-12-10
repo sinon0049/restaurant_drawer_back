@@ -10,6 +10,8 @@ import 'dotenv/config'
 import type { CorsOptions } from 'cors'
 import session from 'express-session'
 import { redisStore } from './utils/redis.js'
+import { requestListener } from './middleware/requestListener.js'
+import { authenticateDB } from './models/index.js'
 
 const app = express()
 const port = process.env.PORT || 3000
@@ -27,6 +29,7 @@ const corsOption: CorsOptions = {
 }
 
 app.set('trust proxy', 1)
+app.use(requestListener)
 app.use(
   session({
     secret: process.env.SESSION_SECRET!,
@@ -39,7 +42,7 @@ app.use(
       sameSite: 'none',
       maxAge: 15 * 60 * 1000
     },
-    store: redisStore
+    store: redisStore,
   })
 )
 app.use(cookieParser())
@@ -55,7 +58,10 @@ if (process.env.NODE_ENV === 'development') {
     cert: fs.readFileSync('./localhost.pem'),
   }
 
-  https.createServer(certOptions, app).listen(port, () => console.log("Server running at https://localhost:3000"))
+  https.createServer(certOptions, app).listen(port, async () => {
+    await authenticateDB()
+    console.log("Server running at https://localhost:3000")
+  })
 } else {
-  app.listen(port)
+  app.listen(port, async () => await authenticateDB())
 }

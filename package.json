@@ -5,7 +5,7 @@
   "main": "dist/app.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "nodemon --exec npx tsx app.ts",
+    "dev": "nodemon --exec npx tsx app.ts | pino-pretty",
     "start": "node dist/app.js",
     "build": "npx tsc"
   },
@@ -31,6 +31,7 @@
     "passport-local": "^1.0.0",
     "pg": "^8.23.1",
     "pg-hstore": "^2.3.4",
+    "pino": "^10.4.0",
     "redis": "^6.3.1",
     "sequelize": "^6.17.0",
     "sequelize-cli": "^6.4.1",
