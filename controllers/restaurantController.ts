@@ -38,8 +38,8 @@ const restaurantController = {
     drawRandomRestaurant: async (req: Request, res: Response, next: NextFunction) => {
         try {
             const places = await searchNearbyRestaurants(req.body)
-            const currentOpeningRestaurants = places.filter(p => p.openNow === true)
-
+            const currentOpeningRestaurants = places === undefined ? [] : places.filter(p => p.openNow === true)
+            
             if(!currentOpeningRestaurants.length) {
                 return res.status(200).json({
                     status: 'success',

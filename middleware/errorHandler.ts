@@ -1,14 +1,18 @@
 import type { ErrorRequestHandler } from 'express'
-import { logger } from '../utils/logger'
+import { getLogger } from '../utils/loggerStorage'
 
 const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
   const durationMs = performance.now() - req.startTime
-  logger.error({
-      requestId: req.requestId,
-      durationMs,
-      err: error
-  }, 'REQUEST_FAILED')
 
+  const logger = getLogger()
+
+  if(logger !== undefined) {
+    logger.error({
+        durationMs,
+        err: error
+    }, 'REQUEST_FAILED')
+  }
+  
   return res.status(500).json({
     status: 'error',
     message: 'Internal server error.',

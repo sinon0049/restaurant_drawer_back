@@ -13,7 +13,6 @@ declare global {
             requestId: string
             startTime: number
             userId?: number
-            logger?: Logger
         }
     }
 }

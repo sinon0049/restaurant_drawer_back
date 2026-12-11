@@ -10,7 +10,7 @@ import 'dotenv/config'
 import type { CorsOptions } from 'cors'
 import session from 'express-session'
 import { redisStore } from './utils/redis.js'
-import { requestListener } from './middleware/requestListener.js'
+import { requestLogger } from './middleware/requestLogger.js'
 import { authenticateDB } from './models/index.js'
 
 const app = express()
@@ -29,7 +29,7 @@ const corsOption: CorsOptions = {
 }
 
 app.set('trust proxy', 1)
-app.use(requestListener)
+app.use(requestLogger)
 app.use(
   session({
     secret: process.env.SESSION_SECRET!,
