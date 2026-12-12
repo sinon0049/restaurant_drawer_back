@@ -1,13 +1,14 @@
 import { randomUUID } from 'node:crypto'
 import type { NextFunction, Request, Response } from 'express'
-import { logger } from '../utils/logger'
+import { rootLogger } from '../utils/rootLogger'
 import { loggerStorage, getLogger } from '../utils/loggerStorage'
 
 export const requestLogger = (req: Request, res: Response, next: NextFunction) => {
     const requestId = randomUUID()
     const startTime = performance.now()
+    req.requestId = requestId
 
-    const childLogger = logger.child({
+    const childLogger = rootLogger.child({
         requestId,
         method: req.method,
         url: req.originalUrl
