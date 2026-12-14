@@ -1,6 +1,7 @@
 import { v1 } from '@googlemaps/places'
 import { google } from '@googlemaps/places/build/protos/protos';
 import 'dotenv/config.js'
+import { getLogger } from './loggerStorage';
 
 const placesClient = new v1.PlacesClient({
    apiKey: process.env.GOOGLE_MAPS_APIKEY || ''
@@ -59,6 +60,7 @@ const toRestaurant = (place: google.maps.places.v1.IPlace): Restaurant => {
 }
 
 const searchNearbyRestaurants = async (opt: SearchRestaurantOptions) => {
+   const logger = getLogger()
    try {
       const request = {
          includedTypes: ["restaurant"],
@@ -77,18 +79,28 @@ const searchNearbyRestaurants = async (opt: SearchRestaurantOptions) => {
 
       const [response] = await placesClient.searchNearby(request, callOptions);
 
+      if(logger) {
+         logger.info({
+            restaurantCount: response.places?.length || 0
+         }, 'PLACES_API_CALL_COMPLETED')
+      }
+
       if(response.places === null || response.places === undefined) {
          throw new Error('No restaurant nearby.')
       }
 
       return response.places.map(toRestaurant)
    } catch (error) {
-      console.log('Search error: ', error)
-      throw error
+      if(logger !== undefined) {
+         logger.error({
+            err: error
+         }, 'PLACES_API_CALL_ERROR')
+      }
    }
 }
 
 const getPhotoUri = async (photoName: string) => {
+   const logger = getLogger()
    try {
       const getPhotoOptions = {
          name: `${photoName}/media`,
@@ -98,7 +110,11 @@ const getPhotoUri = async (photoName: string) => {
       const [photoMediaResponse] = await placesClient.getPhotoMedia(getPhotoOptions)
       return photoMediaResponse
    } catch (error) {
-      console.log('Get photo error: ', error)
+      if(logger !== undefined) {
+         logger.error({
+            err: error
+         }, 'GET_PHOTO_API_CALL_ERROR')
+      } 
    }
 }
 

@@ -1,4 +1,5 @@
 import 'dotenv/config'
+import { getLogger } from '../utils/loggerStorage'
 
 const postgresConfig = {
   username: process.env.PG_USER || 'postgres',
@@ -6,7 +7,23 @@ const postgresConfig = {
   host: process.env.PG_HOST || '127.0.0.1',
   port: Number(process.env.PG_PORT) || 5432,
   dialect: 'postgres' as const,
-  logging: false,
+  benchmark: true,
+  logging: (sql: string, timing: number) => {
+    const logger = getLogger()
+    if(logger) {
+      if(timing < 500) {
+        logger.debug({
+          query: sql,
+          queryDurationMs: timing
+        }, 'DATABASE_QUERY')
+      } else {
+        logger.warn({
+          query: sql,
+          queryDurationMs: timing
+        }, 'SLOW_QUERY')
+      }
+    }
+  },
 }
 
 const config = {
